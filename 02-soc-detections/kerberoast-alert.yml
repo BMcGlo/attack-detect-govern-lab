@@ -1,0 +1,20 @@
+﻿title: Potential Kerberoasting Activity (RC4 TGS Request)
+id: 9b2d3c4a-1e5f-4a6b-8c7d-0e1f2a3b4c5d
+status: experimental
+description: Detects Kerberos TGS ticket requests (Event ID 4769) using weak RC4 encryption (0x17) for non-machine accounts.
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        TicketEncryptionType: '0x17'
+    filter_machine_accounts:
+        TargetUserName|endswith: '$'
+    filter_krbtgt:
+        TargetUserName: 'krbtgt'
+    condition: selection and not filter_machine_accounts and not filter_krbtgt
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1558.003
